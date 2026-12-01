@@ -94,9 +94,9 @@ How to release), and deploy through the deploy workflow.
 
 ## Vulnerability alerts
 
-`govulncheck` runs on every PR and on `main` every Monday, against the Go
-version in `go.mod`. Vulnerabilities block the PR. A failure on `main` also
-posts to Slack if the repo can see a `SLACK_WEBHOOK_URL` secret (not set up
-yet; see EN-205); otherwise it shows only as a red check. To fix
-one, bump the module (`go get <module>@<fixed version>`, `go mod tidy`) or the
-`go` line in `go.mod` to the patch release that fixes it.
+`govulncheck` runs on every PR, on every push to `main`, and on demand, against the Go
+version in `go.mod`. Vulnerabilities fail the check and post to #unlockedv2-alerts through
+the `SLACK_WEBHOOK_URL` secret; a run that couldn't check fails without posting. Without
+the secret, a finding shows only as a red check. To fix one, bump the module
+(`go get <module>@<fixed version>`, `go mod tidy`) or the `go` line in `go.mod` to the
+patch release that fixes it.
