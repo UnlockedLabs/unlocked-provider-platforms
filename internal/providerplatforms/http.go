@@ -308,10 +308,10 @@ func (q queryContext) SearchQuery() string {
 	return "%" + q.Search + "%"
 }
 
-// getQueryContext resolves the facility scope for a request: a switch-capable
-// admin (sysadmin/dept admin) gets the ?facility_id they're viewing, or 0
-// (statewide) when none is selected; a facility admin is always pinned to their
-// own facility.
+// getQueryContext resolves the facility scope for a request: an admin who sees
+// every facility (system or department admin, or an admin at an A location)
+// gets the ?facility_id they're viewing, or 0 (statewide) when none is
+// selected; an institution admin is always pinned to their own facility.
 func getQueryContext(r *http.Request) queryContext {
 	var facilityID, userID uint
 	claims := claimsFrom(r)

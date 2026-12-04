@@ -3,7 +3,7 @@ module github.com/UnlockedLabs/unlocked-provider-platforms
 go 1.26.11
 
 require (
-	github.com/UnlockedLabs/unlocked-contracts v0.4.0
+	github.com/UnlockedLabs/unlocked-contracts v0.6.1-0.20261204173024-f050e65e6dc5
 	github.com/adrg/strutil v0.3.1
 	github.com/glebarez/go-sqlite v1.21.2
 	github.com/glebarez/sqlite v1.11.0
