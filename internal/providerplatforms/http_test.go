@@ -6,6 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/UnlockedLabs/unlocked-contracts/identity"
+	"github.com/UnlockedLabs/unlocked-contracts/users"
 	"github.com/sirupsen/logrus"
 	logtest "github.com/sirupsen/logrus/hooks/test"
 	"github.com/stretchr/testify/assert"
@@ -31,4 +33,30 @@ func TestHandleErrorLogFields(t *testing.T) {
 	assert.Equal(t, "providerplatforms", entry.Data["module"])
 	assert.Equal(t, http.MethodPut, entry.Data["method"])
 	assert.Equal(t, "/api/things/1", entry.Data["path"])
+}
+
+// Admins who see every facility, including those at an A location such as
+// Central Office, act at the facility they choose, or statewide when they
+// choose none. An institution admin always acts at their own facility.
+func TestQueryContextFacility(t *testing.T) {
+	const own, chosen = 5, 2
+	tests := []struct {
+		name     string
+		claims   identity.Claims
+		query    string
+		facility uint
+	}{
+		{"system admin chooses", identity.Claims{Role: users.SystemAdmin, FacilityID: own}, "?facility_id=2", chosen},
+		{"department admin chooses", identity.Claims{Role: users.DepartmentAdmin, FacilityID: own}, "?facility_id=2", chosen},
+		{"A admin chooses", identity.Claims{Role: users.FacilityAdmin, FacilityID: own, LocationType: users.Admin}, "?facility_id=2", chosen},
+		{"A admin with no choice is statewide", identity.Claims{Role: users.FacilityAdmin, FacilityID: own, LocationType: users.Admin}, "", 0},
+		{"institution admin keeps their own", identity.Claims{Role: users.FacilityAdmin, FacilityID: own, LocationType: users.Institution}, "?facility_id=2", own},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			r := httptest.NewRequest(http.MethodGet, "/api/provider-platforms"+tt.query, nil)
+			r = r.WithContext(identity.NewContext(r.Context(), &tt.claims))
+			assert.Equal(t, tt.facility, getQueryContext(r).FacilityID)
+		})
+	}
 }
