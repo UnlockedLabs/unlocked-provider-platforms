@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/UnlockedLabs/unlocked-provider-platforms/compare/v0.1.0...v0.2.0) (2026-12-14)
+
+
+### Features
+
+* **providers:** let Central Office admins choose the facility they act at (EN-225) ([#9](https://github.com/UnlockedLabs/unlocked-provider-platforms/issues/9)) ([6005103](https://github.com/UnlockedLabs/unlocked-provider-platforms/commit/6005103fc5dd04e0c1f91b8cfc8e36b315390503))
+
 ## 0.1.0 (2026-11-11)
 
 
