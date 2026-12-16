@@ -313,7 +313,7 @@ func (q queryContext) SearchQuery() string {
 // gets the ?facility_id they're viewing, or 0 (statewide) when none is
 // selected; an institution admin is always pinned to their own facility.
 func getQueryContext(r *http.Request) queryContext {
-	var facilityID, userID uint
+	var facilityID uint
 	claims := claimsFrom(r)
 	f, err := strconv.Atoi(r.URL.Query().Get("facility_id"))
 	switch {
@@ -323,12 +323,6 @@ func getQueryContext(r *http.Request) queryContext {
 		facilityID = 0
 	default:
 		facilityID = claims.FacilityID
-	}
-	u, err := strconv.Atoi(r.URL.Query().Get("user_id"))
-	if err != nil {
-		userID = claims.UserID
-	} else {
-		userID = uint(u)
 	}
 	page, perPage := getPaginationInfo(r)
 	orderBy := strings.ToLower(r.URL.Query().Get("order_by"))
@@ -345,7 +339,7 @@ func getQueryContext(r *http.Request) queryContext {
 		Page:       page,
 		PerPage:    perPage,
 		FacilityID: facilityID,
-		UserID:     userID,
+		UserID:     claims.UserID,
 		OrderBy:    orderBy,
 		Order:      order,
 		Search:     strings.TrimSpace(strings.ToLower(r.URL.Query().Get("search"))),
